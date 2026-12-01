@@ -1,0 +1,33 @@
+PICTORIA - publish it as a free website (about 2 minutes)
+
+Everything is in this folder. There is no server and nothing to install.
+
+OPTION A: Netlify Drop (easiest)
+1. Go to https://app.netlify.com/drop and sign up free.
+2. Drag this whole folder onto the page.
+3. You get a link like https://something.netlify.app. Open it, that is your game.
+   (Site settings > Change site name lets you pick a nicer address.)
+
+OPTION B: Cloudflare Pages
+1. dash.cloudflare.com > Workers & Pages > Create > Pages > Upload assets.
+2. Upload this folder. You get https://yourname.pages.dev.
+
+OPTION C: GitHub Pages
+1. Create a free repo, upload these files, then Settings > Pages > deploy from main branch.
+
+HOW TO PLAY WITH FRIENDS
+1. Open your site, pick a name, tap "Host a room".
+2. Tap "Copy link" and send it to friends (WhatsApp, etc).
+3. Friends open the link, enter a name, tap Join. Their code is filled in.
+4. When everyone is in, the host picks a game mode in Room settings and taps "Start game".
+   Classic, Team Battle and Blind Draw need 2 to 8 players. Imposter and Telephone need 3 to 8.
+5. "Practice solo against bots" lets you choose 1 to 7 bots and works offline-style on one device.
+
+GOOD TO KNOW
+- The host's phone runs the game. If the host closes the page, the game ends.
+- Keep the screen on while playing. A locked phone can drop the connection.
+- Players connect directly to each other. On a few strict networks (some offices
+  or mobile carriers) a connection can fail. Switching to Wi-Fi usually fixes it.
+- Players need an internet connection. The free PeerJS service introduces players
+  to each other, and the game itself does not use any server of yours.
+- On a phone, "Add to Home screen" installs it like an app.
