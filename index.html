@@ -365,11 +365,18 @@ html,body{overscroll-behavior:none}
  body.typing #guessFake .gc{display:inline-block}
  body.typing #guessFake{box-shadow:0 0 0 3px #d9573a}
  body.ingame #guessIn{position:fixed;top:64px;left:12px;width:2px;height:20px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;opacity:.02;font-size:16px;z-index:-1}
- /* Skribbl-style phone layout: header + canvas + input bar always fit above the keyboard, so the page never has to move; players and chat sit below and the keyboard simply covers them */
- body.ingame .app{padding-top:4px}
- body.ingame #game .top{min-height:44px}
- body.ingame #game .board{width:calc(100% + 24px)}
- body.typing #game{overflow-y:auto;overscroll-behavior:contain}
+ /* Keep the whole game inside the device's live viewport, including browser chrome and safe areas. */
+ body.ingame .app{height:100dvh;min-height:0;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:max(4px,env(safe-area-inset-bottom,0px))}
+ body.ingame #game{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ body.ingame #game .top{flex:none;min-height:44px;gap:clamp(4px,2vw,12px);padding-bottom:2px}
+ body.ingame #game .teambar{flex:none}
+ body.ingame #game .board{width:min(calc(100% + 24px),max(160px,calc(100dvh - 430px)));margin-block:2px;max-width:calc(100% + 24px)}
+ body.ingame #game .side{flex:1 1 0;min-height:64px;max-height:min(22dvh,160px);margin-top:8px;overflow:hidden}
+ body.ingame #game .dock{flex:none;padding-top:6px;padding-bottom:env(safe-area-inset-bottom,0px)}
+ body.ingame #game .tools{gap:8px;padding:8px}
+ body.ingame #game .sw{gap:clamp(3px,1.5vw,9px)}
+ body.ingame #game .sw button{width:clamp(20px,6vw,28px);flex:none}
+ body.typing #game .top,body.typing #game .side,body.typing #game .dock{flex-shrink:0}
  body.typing #game .board{width:min(calc(100% + 24px),var(--typing-board-width,var(--bw,9999px)))}
  body.ingame #guessForm{margin-top:6px}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
