@@ -368,11 +368,14 @@ html,body{overscroll-behavior:none}
  /* Skribbl-style phone layout: header + canvas + input bar always fit above the keyboard, so the page never has to move; players and chat sit below and the keyboard simply covers them */
  body.ingame .app{padding-top:4px}
  body.ingame #game .top{min-height:44px}
- body.ingame #game .board{width:min(calc(100% + 24px),max(200px,calc(100dvh - 414px)))}
+ body.ingame #game .board{width:calc(100% + 24px)}
  body.typing #game .board{width:min(calc(100% + 24px),var(--bw,9999px))}
  body.ingame #guessForm{margin-top:6px}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
  body.typing #kbClose{display:inline-flex;align-items:center}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ body.ingame #game .board{width:min(calc(100% + 24px),max(200px,calc(100dvh - 414px)))}
 }
 .chat{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .side .players{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
