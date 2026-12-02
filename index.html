@@ -369,7 +369,8 @@ html,body{overscroll-behavior:none}
  body.ingame .app{padding-top:4px}
  body.ingame #game .top{min-height:44px}
  body.ingame #game .board{width:calc(100% + 24px)}
- body.typing #game .board{width:min(calc(100% + 24px),var(--bw,9999px))}
+ body.typing #game{overflow-y:auto;overscroll-behavior:contain}
+ body.typing #game .board{width:min(calc(100% + 24px),var(--typing-board-width,var(--bw,9999px)))}
  body.ingame #guessForm{margin-top:6px}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
  body.typing #kbClose{display:inline-flex;align-items:center}
@@ -1476,7 +1477,7 @@ $('#tpDone').onclick=tpSubmit;
  const done=()=>{const v=f.value.replace(/[<>]/g,'').trim().slice(0,12);if(!v)return;$('#nameIn').value=v;try{localStorage.setItem('pictoria-name',v)}catch(_){}$('#ovName').classList.remove('on')};
  go.onclick=done;f.addEventListener('keydown',e=>{if(e.key==='Enter')done()});
  setTimeout(()=>{try{f.focus()}catch(_){}},150)})();
-const pin=()=>{try{scrollTo(0,0);const se=document.scrollingElement;if(se)se.scrollTop=0;document.body.scrollTop=0;document.querySelectorAll('#app,.app,#game').forEach(x=>{x.scrollTop=0})}catch(_){}};
+const pin=()=>{try{scrollTo(0,0);const se=document.scrollingElement;if(se)se.scrollTop=0;document.body.scrollTop=0;document.querySelectorAll('#app,.app').forEach(x=>{x.scrollTop=0});const g=document.querySelector('#game');if(g&&!document.body.classList.contains('typing'))g.scrollTop=0}catch(_){}};
 let pinT=0;const pinLoop=()=>{pin();if(document.body.classList.contains('typing'))pinT=requestAnimationFrame(pinLoop)};
 $('#guessIn').addEventListener('focus',()=>{window.pcFocusT=Date.now();document.body.classList.add('typing');cancelAnimationFrame(pinT);pinLoop();[50,150,300,500,800].forEach(t=>setTimeout(pin,t))});
 ['scroll','resize'].forEach(ev=>addEventListener(ev,()=>{if(document.body.classList.contains('typing'))pin()},{passive:true}));
@@ -1487,11 +1488,30 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  bt.addEventListener('touchend',e=>{if(!down)return;down=0;e.preventDefault();try{fm.requestSubmit()}catch(_){fm.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}},{passive:false});
  bt.addEventListener('mousedown',e=>{if(document.activeElement===$('#guessIn'))e.preventDefault()});})();
 (function(){const R=document.documentElement;
- window.pcBw=()=>{if(document.body.classList.contains('typing'))return;const b=document.querySelector('#game .board');if(b&&b.offsetWidth)R.style.setProperty('--bw',b.getBoundingClientRect().width+'px')};
+ function fitBoardToViewport(){
+  if(!document.body.classList.contains('typing')){R.style.removeProperty('--typing-board-width');return}
+  const b=document.querySelector('#game .board'),f=document.querySelector('#guessForm'),g=document.querySelector('#game');
+  if(!b||!f||!g||f.hidden||!b.offsetWidth)return;
+  const v=window.visualViewport,maxW=parseFloat(R.style.getPropertyValue('--bw'))||b.getBoundingClientRect().width;
+  const currentW=b.getBoundingClientRect().width,scrollTop=g.scrollTop||0;
+  const visibleBottom=v?v.offsetTop+v.height:innerHeight;
+  const fullWidthBottom=f.getBoundingClientRect().bottom+scrollTop+Math.max(0,maxW-currentW);
+  const overflow=Math.max(0,fullWidthBottom+8-visibleBottom);
+  const target=Math.max(160,maxW-overflow);
+  R.style.setProperty('--typing-board-width',target+'px');
+  requestAnimationFrame(()=>{
+   if(!document.body.classList.contains('typing')||target>160)return;
+   const bottom=window.visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight;
+   const extra=f.getBoundingClientRect().bottom+8-bottom;
+   if(extra>0)g.scrollTop+=extra;
+  });
+ }
+ window.pcBw=()=>{const b=document.querySelector('#game .board');if(document.body.classList.contains('typing')){fitBoardToViewport();return}
+  if(b&&b.offsetWidth){R.style.setProperty('--bw',b.getBoundingClientRect().width+'px');R.style.removeProperty('--typing-board-width')}};
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
   if(preH-innerHeight>100)k=0;else if(v&&v.height<innerHeight-100)k=Math.max(0,Math.round(innerHeight-(v.height+v.offsetTop)));
-  R.style.setProperty('--kb',k+'px')};
+  R.style.setProperty('--kb',k+'px');fitBoardToViewport()};
  window.pcKbLoop=()=>{let n=0;const f=()=>{kb();if(++n<90&&document.body.classList.contains('typing'))requestAnimationFrame(f)};f()};
  if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
  addEventListener('resize',pcBw);setInterval(pcBw,700);
@@ -1499,7 +1519,7 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  const kbp=()=>R.classList.remove('kbpre');
  $('#guessIn').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#guessIn'))kbp()},50));
  $('#guessIn').addEventListener('focus',()=>{pcKbLoop();[120,350,700,1200].forEach(t=>setTimeout(()=>{if(document.body.classList.contains('typing'))kb()},t))});
- $('#guessIn').addEventListener('blur',()=>{R.style.setProperty('--kb','0px');R.style.setProperty('--pan','0px')});})();
+ $('#guessIn').addEventListener('blur',()=>{R.style.setProperty('--kb','0px');R.style.setProperty('--pan','0px');R.style.removeProperty('--typing-board-width');setTimeout(()=>{if(!document.body.classList.contains('typing')){const g=document.querySelector('#game');if(g)g.scrollTop=0;window.pcBw()}},0)});})();
 (function(){const f=$('#guessFake'),t=$('#gfT'),i=$('#guessIn');if(!f)return;const ph='';
  const sync=()=>{const v=i.value;f.classList.toggle('empty',!v);const s=v||ph;if(t.textContent!==s)t.textContent=s;f.scrollLeft=f.scrollWidth};
  sync();i.addEventListener('input',sync);setInterval(sync,120);
