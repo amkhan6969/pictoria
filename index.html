@@ -862,7 +862,7 @@ const ART=location.href.split('#')[0].split('?')[0];
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const NET={room:null};let roomMod=null;
+const NET={room:null};let roomMod=null,onlineConnecting=false;
 let myId='me',hostId='me',isHost=true,solo=true,code='',myName='Player',myAv=0;
 let myTurnKey='',strokeUsed=false;
 let S=null,myImp=false,myVote='',wasGot=false,lastTick=-1,myWord='',animStart=0,animOn=false,hostGoneT=null,cdT=null;
@@ -1567,7 +1567,12 @@ function onPeersChange(ch){
  if(S&&S.ph==='lobby')renderLobby()}
 
 async function goOnline(c,asHost){
+ if(onlineConnecting||NET.room)return;
  if(!roomMod){toast('Online rooms need an internet connection. Reload the page and try again.');return}
+ onlineConnecting=true;
+ const joinGo=$('#joinGo'),joinGoText=joinGo.textContent;
+ if(!asHost){joinGo.disabled=true;joinGo.textContent='Joining...'}
+ try{
  myName=nameVal();solo=false;isHost=asHost;code=c;S=null;seatOrder=[];
  let r;
  for(let i=0;i<5;i++){
@@ -1586,7 +1591,12 @@ async function goOnline(c,asHost){
  showScreen('lobby');renderLobby();
  if(asHost){hostId=myId;HS.ph='lobby';HS.rounds=segVal('segRounds');HS.T=TIME=segVal('segTime');readPacks();
   pushLobby();clearInterval(HS.lobbyT);HS.lobbyT=setInterval(pushLobby,3000)}
- else setTimeout(()=>{if(!S&&NET.room===r){toast('No game found with that code.');leaveRoom()}},8000)}
+ else setTimeout(()=>{if(!S&&NET.room===r){toast('No game found with that code.');leaveRoom()}},8000)
+ }finally{
+  onlineConnecting=false;
+  joinGo.disabled=false;joinGo.textContent=joinGoText;
+  $('#hostBtn').disabled=$('#joinBtn').disabled=!roomMod;
+ }}
 
 function startSolo(){
  solo=true;isHost=true;myId='me';hostId='me';NET.room=null;myName=nameVal();
