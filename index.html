@@ -549,6 +549,24 @@ html,body{overscroll-behavior:none}
  var PFX='pictoria-';
  var ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]};
 
+ function guestPeerId(code){
+  try{
+   var key=localStorage.getItem('pictoria-player-id');
+   if(!/^[a-f0-9]{32}$/.test(key||'')){
+    if(!window.crypto||!window.crypto.getRandomValues)throw new Error('Secure random IDs are unavailable.');
+    var bytes=new Uint8Array(16);window.crypto.getRandomValues(bytes);
+    key=Array.from(bytes,function(b){return b.toString(16).padStart(2,'0')}).join('');
+    localStorage.setItem('pictoria-player-id',key);
+    if(localStorage.getItem('pictoria-player-id')!==key)throw new Error('The player ID could not be saved.');
+   }
+   return PFX+code+'-'+key;
+  }catch(_){
+   var error=new Error('Browser storage is required to join online rooms once per player.');
+   error.code='identity_unavailable';
+   throw error;
+  }
+ }
+
  function join(name,asHost){return new Promise(function(resolve,reject){
   if(typeof Peer==='undefined'){reject({code:'upstream_error',message:'PeerJS not loaded'});return}
   var code=String(name).replace(/^ink-/,'');
@@ -605,7 +623,7 @@ html,body{overscroll-behavior:none}
    peer.on('error',function(e){if(!settled)fail(e&&e.type==='unavailable-id'?'unavailable':'upstream_error',e&&e.type)});
    peer.on('disconnected',function(){try{peer.reconnect()}catch(e){}});
   }else{
-   peer=new Peer(undefined,{config:ICE});
+   peer=new Peer(guestPeerId(code),{config:ICE});
    peer.on('open',function(id){
     myId=id;table.set(id,{peer:id,presence:{},updatedAt:Date.now()});
     hostConn=peer.connect(PFX+code,{reliable:true,serialization:'json'});
@@ -616,7 +634,7 @@ html,body{overscroll-behavior:none}
      else if(d.t==='ev'&&typeof d.topic==='string')dispatch(d)});
     var gone=function(){if(!connected)return;connected=false;var host=PFX+code;table=new Map();table.set(myId,{peer:myId,presence:{},updatedAt:Date.now()});notify([],[host])};
     hostConn.on('close',gone);hostConn.on('error',gone)});
-   peer.on('error',function(e){if(!settled)fail(e&&e.type==='peer-unavailable'?'not_found':'upstream_error',e&&e.type)});
+   peer.on('error',function(e){if(!settled){var type=e&&e.type;var code=type==='peer-unavailable'?'not_found':type==='unavailable-id'?(asHost?'unavailable':'already_joined'):'upstream_error';fail(code,type)}});
    setTimeout(function(){if(!settled)fail('not_found','timeout')},12000);
   }
  })}
@@ -1580,7 +1598,8 @@ async function goOnline(c,asHost){
   catch(e){
    if(asHost&&e&&e.code==='unavailable'&&i<4){c=genCode();code=c;continue}
    solo=true;isHost=true;code='';
-   toast(e&&e.code==='not_found'?'No game found with that code. Check it and try again.':'Could not connect. Check your internet and try again.');return}}
+   const msg=e&&e.code==='not_found'?'No game found with that code. Check it and try again.':e&&e.code==='already_joined'?'This browser has already joined this room in another tab.':e&&e.code==='identity_unavailable'?'Enable browser storage to join online rooms.':'Could not connect. Check your internet and try again.';
+   toast(msg);return}}
  NET.room=r;
  for(let i=0;i<25&&!r.peers().some(p=>p.isMe&&p.sameTab);i++)await new Promise(s=>setTimeout(s,100));
  {const me=r.peers().find(p=>p.isMe&&p.sameTab);if(me)myId=me.peer}
