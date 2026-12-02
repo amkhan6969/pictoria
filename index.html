@@ -382,10 +382,6 @@ html,body{overscroll-behavior:none}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
  body.typing #kbClose{display:inline-flex;align-items:center}
 }
-@media (pointer:coarse) and (orientation:landscape){
- body.ingame #game .board{width:min(calc(100% + 24px),max(200px,calc(100dvh - 414px)))}
- body.typing #game .board{width:var(--bw,calc(100% + 24px))}
-}
 .chat{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .side .players{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #ovName .modal{gap:12px}#ovName .field{text-align:center;font-family:var(--display);font-size:20px}
@@ -1507,8 +1503,11 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  bt.addEventListener('touchend',e=>{if(!down)return;down=0;e.preventDefault();try{fm.requestSubmit()}catch(_){fm.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}},{passive:false});
  bt.addEventListener('mousedown',e=>{if(document.activeElement===$('#guessIn'))e.preventDefault()});})();
 (function(){const R=document.documentElement;
- window.pcBw=()=>{if(document.body.classList.contains('typing'))return;const b=document.querySelector('#game .board');
-  if(b&&b.offsetWidth)R.style.setProperty('--bw',b.getBoundingClientRect().width+'px')};
+ let measuredLayoutWidth=0;
+ const cacheBoardWidth=()=>{const b=document.querySelector('#game .board'),g=document.querySelector('#game');
+  if(!b||!g||!b.offsetWidth)return;
+  const w=Math.min(innerWidth,g.clientWidth+24);R.style.setProperty('--bw',w+'px');measuredLayoutWidth=innerWidth};
+ window.pcBw=()=>{if(document.body.classList.contains('typing')){if(Math.abs(innerWidth-measuredLayoutWidth)>1)cacheBoardWidth();return}cacheBoardWidth()};
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
   if(preH-innerHeight>100)k=0;else if(v&&v.height<innerHeight-100)k=Math.max(0,Math.round(innerHeight-(v.height+v.offsetTop)));
