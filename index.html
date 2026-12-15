@@ -350,39 +350,34 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 /* bigger board once a game starts, new modes */
 body.ingame .app{max-width:min(100%,max(560px,calc(100dvh - 300px + 8px)))}
 .side{min-height:72px}
-/* Keep the answer field in normal flow immediately after the canvas. */
+/* typing bar sits right under the canvas; canvas shrinks while typing on phones so nothing scrolls */
 .guessrow{margin-top:10px}
 html,body{overscroll-behavior:none}
 #kbClose{display:none;padding:0 14px}#kbClose svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #guessFake{display:none}
 @keyframes gcb{50%{opacity:0}}
 @media (pointer:coarse){
- /* Keep the real input visible and in the row below the canvas. */
- body.ingame #guessFake{display:none!important}
- body.ingame #guessIn{position:static;inset:auto;width:auto;height:44px;min-width:0;flex:1;padding:0 14px;margin:0;border:2px solid var(--ink);border-radius:14px;background:#fffaf0;color:var(--ink);box-shadow:none;opacity:1;font-size:17px;z-index:auto}
- body.ingame #guessIn:focus{outline:0;box-shadow:0 0 0 3px #d9573a}
- /* Match the game height to the live viewport when the keyboard opens. */
- body.ingame .app{height:100dvh;min-height:0;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:max(4px,env(safe-area-inset-bottom,0px))}
- body.typing .app{height:var(--app-vh,100dvh)}
- body.ingame #game{min-height:0;overflow-y:auto;overscroll-behavior:contain}
- body.ingame #game .top{flex:none;min-height:44px;gap:clamp(4px,2vw,12px);padding-bottom:2px}
+ /* Keep the focused input parked in the header; the visible field mirrors it. */
+ body.ingame #guessFake{display:flex;align-items:center;flex:1;min-width:0;overflow:hidden;white-space:nowrap;height:44px;padding:0 15px;font-size:17px;font-weight:600;cursor:text}
+ body.ingame #guessFake.empty #gfT{color:#a69b84}
+ body.ingame #guessFake .gc{display:none;width:2px;height:22px;background:var(--ink,#1c1a17);margin-left:1px;flex:none;animation:gcb 1s steps(1) infinite}
+ body.ingame #guessFake.empty .gc{order:-1;margin:0 3px 0 0}
+ body.typing #guessFake .gc{display:inline-block}
+ body.typing #guessFake{box-shadow:0 0 0 3px #d9573a}
+ body.ingame #guessIn{position:fixed;top:64px;left:12px;width:2px;height:20px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;opacity:.02;font-size:16px;z-index:-1}
+ body.ingame .app{padding-top:4px}
+ body.ingame #game .top{min-height:44px}
  body.ingame #game .teambar{flex:none}
- body.ingame #game .board{width:calc(100% - 6px);margin-block:0;max-width:calc(100% + 24px)}
+ body.ingame #game .board{width:min(calc(100% + 24px),max(200px,calc(100dvh - 414px)))}
  body.ingame #game .side{flex:1 1 0;min-height:64px;max-height:min(22dvh,160px);margin-top:8px;overflow:hidden}
  body.ingame #game .dock{flex:none;padding-top:6px;padding-bottom:env(safe-area-inset-bottom,0px)}
  body.ingame #game .tools{gap:8px;padding:8px}
  body.ingame #game .sw{gap:clamp(3px,1.5vw,9px)}
  body.ingame #game .sw button{width:clamp(20px,6vw,28px);flex:none}
  body.typing #game .top,body.typing #game .side,body.typing #game .dock{flex-shrink:0}
- body.typing #game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(44px,auto);align-content:start;gap:0}
- body.typing #game .top{grid-row:1}
- body.typing #game .teambar{grid-row:2}
- body.typing #game .board{grid-row:3}
- body.typing #game #guessForm{grid-row:4;align-self:start;width:100%}
- body.typing #game .board{width:calc(100% - 6px)}
+ body.typing #game .board{width:min(calc(100% + 24px),var(--bw,9999px))}
  body.typing #game .side,body.typing #game .dock{display:none}
- body.typing #game{padding-bottom:0}
- body.typing #game #guessForm{position:relative;z-index:1;margin-top:2px}
+ body.typing #game #guessForm{margin-top:6px}
  body.ingame #guessForm{margin-top:6px}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
  body.typing #kbClose{display:inline-flex;align-items:center}
@@ -1522,12 +1517,11 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  let measuredLayoutWidth=0;
  const cacheBoardWidth=()=>{const b=document.querySelector('#game .board'),g=document.querySelector('#game');
   if(!b||!g||!b.offsetWidth)return;
-  const w=Math.min(innerWidth,g.clientWidth+24);R.style.setProperty('--bw',w+'px');measuredLayoutWidth=innerWidth};
+  const w=Math.min(innerWidth,b.offsetWidth);R.style.setProperty('--bw',w+'px');measuredLayoutWidth=innerWidth};
  window.pcBw=()=>{if(document.body.classList.contains('typing')){if(Math.abs(innerWidth-measuredLayoutWidth)>1)cacheBoardWidth();return}cacheBoardWidth()};
  const ensureGuessRow=()=>{if(!document.body.classList.contains('typing'))return;const g=document.querySelector('#game');if(g)g.scrollTop=0};
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
-  R.style.setProperty('--app-vh',(v?Math.round(v.height):innerHeight)+'px');
   if(preH-innerHeight>100)k=0;else if(v&&v.height<innerHeight-100)k=Math.max(0,Math.round(innerHeight-(v.height+v.offsetTop)));
   R.style.setProperty('--kb',k+'px');requestAnimationFrame(ensureGuessRow)};
  window.pcKbLoop=()=>{let n=0;const f=()=>{kb();ensureGuessRow();if(++n<90&&document.body.classList.contains('typing'))requestAnimationFrame(f)};f()};
@@ -1537,7 +1531,7 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  const kbp=()=>R.classList.remove('kbpre');
  $('#guessIn').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#guessIn'))kbp()},50));
  $('#guessIn').addEventListener('focus',()=>{pcKbLoop();[120,350,700,1200].forEach(t=>setTimeout(()=>{if(document.body.classList.contains('typing'))kb()},t))});
- $('#guessIn').addEventListener('blur',()=>{R.style.setProperty('--kb','0px');R.style.setProperty('--pan','0px');R.style.removeProperty('--keyboard-inset');R.style.removeProperty('--app-vh');setTimeout(()=>{if(!document.body.classList.contains('typing')){const g=document.querySelector('#game');if(g)g.scrollTop=0;window.pcBw()}},0)});})();
+ $('#guessIn').addEventListener('blur',()=>{R.style.setProperty('--kb','0px');R.style.setProperty('--pan','0px');setTimeout(()=>{if(!document.body.classList.contains('typing')){const g=document.querySelector('#game');if(g)g.scrollTop=0;window.pcBw()}},0)});})();
 (function(){const f=$('#guessFake'),t=$('#gfT'),i=$('#guessIn');if(!f)return;const ph='';
  const sync=()=>{const v=i.value;f.classList.toggle('empty',!v);const s=v||ph;if(t.textContent!==s)t.textContent=s;f.scrollLeft=f.scrollWidth};
  sync();i.addEventListener('input',sync);setInterval(sync,120);
