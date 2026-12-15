@@ -1521,8 +1521,8 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  window.pcBw=()=>{if(document.body.classList.contains('typing')){if(Math.abs(innerWidth-measuredLayoutWidth)>1)cacheBoardWidth();return}cacheBoardWidth()};
  const ensureGuessRow=()=>{if(!document.body.classList.contains('typing'))return;const g=document.querySelector('#game'),f=document.querySelector('#guessForm');if(!g||!f||f.hidden)return;
   const v=window.visualViewport,viewTop=v?v.offsetTop:0,viewBottom=v?v.offsetTop+v.height:innerHeight;
-  const r=f.getBoundingClientRect(),bottomOverflow=r.bottom-(viewBottom-8),topOverflow=viewTop+8-r.top;
-  if(bottomOverflow>0)g.scrollTop+=bottomOverflow;else if(topOverflow>0)g.scrollTop-=topOverflow};
+  const r=f.getBoundingClientRect(),naturalBottom=r.bottom+g.scrollTop,target=Math.max(0,naturalBottom-(viewBottom-8));
+  if(Math.abs(g.scrollTop-target)>1)g.scrollTop=target};
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
   R.style.setProperty('--app-vh',(v?Math.round(v.height):innerHeight)+'px');
