@@ -378,6 +378,7 @@ html,body{overscroll-behavior:none}
  body.ingame #game .sw button{width:clamp(20px,6vw,28px);flex:none}
  body.typing #game .top,body.typing #game .side,body.typing #game .dock{flex-shrink:0}
  body.typing #game .board{width:min(calc(100% + 24px),var(--bw,9999px))}
+ body.typing #game .side,body.typing #game .dock{display:none}
  body.ingame #guessForm{margin-top:6px}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
  body.typing #kbClose{display:inline-flex;align-items:center}
@@ -404,6 +405,17 @@ html,body{overscroll-behavior:none}
 .tpl q{quotes:none;font-family:var(--display);font-weight:700;font-size:20px;overflow-wrap:anywhere}
 .tpr{font-weight:700;text-align:center;padding:6px}
 .tpr.ok{color:var(--green)}.tpr.no{color:var(--coral)}
+@media (min-width:900px){
+ body:not(.ingame) .app{max-width:min(1120px,100%);padding:24px clamp(28px,4vw,56px)}
+ #home{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(420px,1.1fr);grid-template-rows:auto auto auto minmax(150px,1fr) auto;column-gap:clamp(36px,6vw,80px);row-gap:8px;align-content:center;justify-content:stretch;align-items:center}
+ #home .logo{grid-column:1;grid-row:1;font-size:clamp(58px,6vw,84px)}
+ #home .stroke{grid-column:1;grid-row:2}
+ #home .tag{grid-column:1;grid-row:3}
+ #home .scene{grid-column:1;grid-row:4;width:min(100%,440px);align-self:center}
+ #home .card{grid-column:2;grid-row:1/6;width:100%;max-width:600px;justify-self:center;margin:0}
+ #home .credit{grid-column:1;grid-row:5;text-align:center;margin:0;padding:4px}
+}
+@media (min-width:900px) and (max-height:760px){#home .scene{width:min(100%,260px)}#home{row-gap:4px}}
 </style>
 </head>
 <body>
@@ -797,12 +809,8 @@ function botWordPool(){
  const pool=buildPool(HS.packs,HS.custom),levels=HS.mode==='b'||HS.diff==='e'?['e']:HS.diff==='m'?['m']:HS.diff==='h'?['h']:['e','m','h'];
  return [...new Set(levels.flatMap(l=>pool[l]))]
 }
-function botSketchIndex(word){
- const exact=DRAWABLE.findIndex(k=>k.toLowerCase()===String(word).toLowerCase());if(exact>=0)return exact;
- const k=PACK_KEYS.find(k=>['e','m','h'].some(l=>PACKS[k][l].includes(word)));
- const art={animals:'cat',plants:'tree',food:'fish',vehicles:'rocket',science:'rocket',tech:'rocket',emotions:'heart',body:'heart',sports:'star',clothing:'star',festivals:'star',history:'house',home:'house',world:'house',jobs:'house',music:'star',pop:'star',objects:'house'}[k]||'star';
- return DRAWABLE.indexOf(art)
-}
+function botSketchIndex(word){return DRAWABLE.findIndex(k=>k.toLowerCase()===String(word).toLowerCase())}
+function botDrawingPool(){return botWordPool().filter(w=>botSketchIndex(w)>=0)}
 
 /* ---------- avatar ---------- */
 const ORB=[['#ff7a59','#ffb347'],['#7c5cff','#4a8dff'],['#16c6a3','#7be495'],['#ff5fa2','#ff9a8b'],['#a78bfa','#f472b6'],['#38bdf8','#6366f1'],['#f59e0b','#ef4444'],['#2dd4bf','#3b82f6']];
@@ -1093,7 +1101,9 @@ function hostStartGame(){
  if(solo)for(let i=0;i<HS.nb&&i<7;i++)HS.players.push({id:'b'+i,n:BOTS[i],a:free[i],s:0,b:1});
  HS.players.forEach((p,i)=>{p.t=i%2});
  HS.fa=HS.mode==='i'&&!solo;HS.impQ=[];HS.esc={};HS.det={};HS.art={};HS.fast={};HS.cnt={};HS.turns=HS.players.length*HS.rounds;HS.turn=0;HS.used=new Set();HS.first=solo?1:0;TIME=HS.T;
- HS.q=[];for(let r=0;r<HS.rounds;r++)for(let i=0;i<HS.players.length;i++)HS.q.push(HS.players[(HS.first+i)%HS.players.length].id);HS.turns=HS.q.length;HS.rb=[];for(let r=1;r<=HS.rounds;r++)HS.rb.push(r*HS.players.length);HS.watch=new Set();
+ const botsCanDraw=botDrawingPool().length>0;HS.q=[];HS.rb=[];
+ for(let r=0;r<HS.rounds;r++){for(let i=0;i<HS.players.length;i++){const p=HS.players[(HS.first+i)%HS.players.length];if(!p.b||botsCanDraw)HS.q.push(p.id)}HS.rb.push(HS.q.length)}
+ HS.turns=HS.q.length;HS.watch=new Set();
  startTurn()}
 function startTurn(){
  hClear();if(HS.mode==='t'){tpStart();return}if(HS.fa){faStart();return}HS.key++;HS.got=new Set();HS.gain={};HS.rev=[];HS.word='';HS.live=false;HS.hint='';HS.imp='';HS.votes={};
@@ -1101,7 +1111,7 @@ function startTurn(){
  while(HS.turn<HS.q.length){const c=byId(HS.q[HS.turn]);if(c&&(c.b||present(c.id))){dp=c;break}HS.turn++}
  if(!dp){finish();return}
  HS.drawer=dp.id;HS.tl=HS.T;
- if(dp.b){const words=botWordPool(),available=words.filter(w=>!HS.used.has(w)),w=pick(available.length?available:words);if(!w){finish();return}HS.used.add(w);HS.word=w;HS.level=HS.diff==='x'?'e':HS.diff;HS.bd=botSketchIndex(w);beginRound()}
+ if(dp.b){const words=botDrawingPool(),available=words.filter(w=>!HS.used.has(w)),w=pick(available.length?available:words);if(!w){HS.turn++;startTurn();return}HS.used.add(w);HS.word=w;HS.level=HS.diff==='x'?'e':HS.diff;HS.bd=botSketchIndex(w);beginRound()}
  else{HS.bd=-1;
   HS.rf=2;HS.opts=pickOpts();HS.ph='pick';
   bcast('st',gameState());bcast('wd',{to:dp.id,o:HS.opts,rf:HS.rf});
@@ -1296,6 +1306,8 @@ function say(text,kind,name){const d=document.createElement('div');d.className='
  const c=$('#chat');c.appendChild(d);c.scrollTop=c.scrollHeight}
 const spaced=w=>[...w].map(c=>c===' '?' ':c).join(' ');
 const meIn=()=>!!S&&S.pl.some(p=>p.i===myId);
+const hintParts=t=>String(t||'').split(/[\s\u00a0]{2,}/u).filter(Boolean);
+const hintLengths=t=>String(t||'').split(/\s*\u00a0\s*/u).map(x=>[...x.replace(/\s/gu,'')].filter(c=>/[\p{L}\p{N}_]/u.test(c)).length).filter(Boolean);
 function renderPlayers(){if(!S)return;
  const ranked=[...S.pl].sort((a,b)=>(Number(b.s)||0)-(Number(a.s)||0));
  $('#players').innerHTML=ranked.map((p,k)=>`<div class="pl ${p.i===S.dr?'drawing':''} ${S.gt.includes(p.i)?'got':''}">${S.fa?`<i class="cdot" style="background:${FAC[k%FAC.length]}"></i>`:(S.md==='m'&&p.t!=null?`<i class="cdot" style="background:${TEAMC[p.t]}"></i>`:'')}${p.i===S.dr?'<span class="badge pen" aria-label="Drawing">&#9998;</span>':S.gt.includes(p.i)?'<span class="badge ok" aria-label="Guessed">&#10003;</span>':''}${avatar(p.a,26)}<span class="pi"><span class="n">${esc(p.n)}${p.i===myId?' (you)':''}</span><span class="s">${p.s}</span></span></div>`).join('')}
@@ -1311,9 +1323,9 @@ function renderHint(){if(!S)return;
  const me=S.dr===myId,got=S.gt.includes(myId),show=(me||got||myImp)&&myWord;
  $('#hintLbl').textContent=S.ph==='pick'?'Choosing a word':me?'Draw this':myImp?'You are the Imposter':got?'You got it':'Guess this';
  {const t=S.ph==='pick'?'...':show?spaced(myWord):(S.hn||'');
-  $('#hintW').innerHTML=t.split(/[\s\u00a0]{2,}/).map(x=>`<span class="hw">${esc(x)}</span>`).join(' ');
+  $('#hintW').innerHTML=hintParts(t).map(x=>`<span class="hw">${esc(x)}</span>`).join(' ');
   const n=[...t].filter(c=>/[\p{L}\p{N}_]/u.test(c)).length;$('.top').classList.toggle('longw',n>8)}
- if(S.ph==='draw'&&!show&&S.hn){const L=S.hn.split('\u00a0').map(x=>[...x.replace(/ /g,'')].filter(c=>/[\p{L}\p{N}]/u.test(c)||c==='_').length).filter(Boolean);
+ if(S.ph==='draw'&&!show&&S.hn){const L=hintLengths(S.hn);
   $('#hintLbl').textContent+=` (${L.join(', ')})`}
  fitHint()}
 function fitHint(){const e=$('#hintW');e.style.fontSize='';e.style.letterSpacing='';e.style.whiteSpace='nowrap';
@@ -1508,11 +1520,14 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
   if(!b||!g||!b.offsetWidth)return;
   const w=Math.min(innerWidth,g.clientWidth+24);R.style.setProperty('--bw',w+'px');measuredLayoutWidth=innerWidth};
  window.pcBw=()=>{if(document.body.classList.contains('typing')){if(Math.abs(innerWidth-measuredLayoutWidth)>1)cacheBoardWidth();return}cacheBoardWidth()};
+ const ensureGuessRow=()=>{if(!document.body.classList.contains('typing'))return;const g=document.querySelector('#game'),f=document.querySelector('#guessForm');if(!g||!f||f.hidden)return;
+  const v=window.visualViewport,top=v?v.offsetTop:0,bottom=v?v.offsetTop+v.height:innerHeight,r=f.getBoundingClientRect();
+  if(r.bottom>bottom-8)g.scrollTop+=r.bottom-bottom+8;else if(r.top<top+8)g.scrollTop-=top+8-r.top};
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
   if(preH-innerHeight>100)k=0;else if(v&&v.height<innerHeight-100)k=Math.max(0,Math.round(innerHeight-(v.height+v.offsetTop)));
-  R.style.setProperty('--kb',k+'px')};
- window.pcKbLoop=()=>{let n=0;const f=()=>{kb();if(++n<90&&document.body.classList.contains('typing'))requestAnimationFrame(f)};f()};
+  R.style.setProperty('--kb',k+'px');requestAnimationFrame(ensureGuessRow)};
+ window.pcKbLoop=()=>{let n=0;const f=()=>{kb();ensureGuessRow();if(++n<90&&document.body.classList.contains('typing'))requestAnimationFrame(f)};f()};
  if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
  addEventListener('resize',pcBw);setInterval(pcBw,700);
  window.pcKb=kb;
