@@ -374,7 +374,12 @@ html,body{overscroll-behavior:none}
  body.ingame #game .sw{gap:clamp(3px,1.5vw,9px)}
  body.ingame #game .sw button{width:clamp(20px,6vw,28px);flex:none}
  body.typing #game .top,body.typing #game .side,body.typing #game .dock{flex-shrink:0}
- body.typing #game .board{width:min(calc(100% - 6px),var(--bw,9999px))}
+ body.typing #game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(44px,auto);align-content:start;gap:0}
+ body.typing #game .top{grid-row:1}
+ body.typing #game .teambar{grid-row:2}
+ body.typing #game .board{grid-row:3}
+ body.typing #game #guessForm{grid-row:4;align-self:start;width:100%}
+ body.typing #game .board{width:calc(100% - 6px)}
  body.typing #game .side,body.typing #game .dock{display:none}
  body.typing #game{padding-bottom:0}
  body.typing #game #guessForm{position:relative;z-index:1;margin-top:2px}
