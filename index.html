@@ -350,23 +350,20 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 /* bigger board once a game starts, new modes */
 body.ingame .app{max-width:min(100%,max(560px,calc(100dvh - 300px + 8px)))}
 .side{min-height:72px}
-/* typing bar sits right under the canvas; canvas shrinks while typing on phones so nothing scrolls */
+/* Keep the answer field in normal flow immediately after the canvas. */
 .guessrow{margin-top:10px}
 html,body{overscroll-behavior:none}
 #kbClose{display:none;padding:0 14px}#kbClose svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #guessFake{display:none}
 @keyframes gcb{50%{opacity:0}}
 @media (pointer:coarse){
- /* the real input is an invisible 2px element parked in the header (always visible, so iOS never scrolls to reveal it); the bar you see is a mirror of it */
- body.ingame #guessFake{display:flex;align-items:center;flex:1;min-width:0;overflow:hidden;white-space:nowrap;height:44px;padding:0 15px;font-size:17px;font-weight:600;cursor:text}
- body.ingame #guessFake.empty #gfT{color:#a69b84}
- body.ingame #guessFake .gc{display:none;width:2px;height:22px;background:var(--ink,#1c1a17);margin-left:1px;flex:none;animation:gcb 1s steps(1) infinite}
- body.ingame #guessFake.empty .gc{order:-1;margin:0 3px 0 0}
- body.typing #guessFake .gc{display:inline-block}
- body.typing #guessFake{box-shadow:0 0 0 3px #d9573a}
- body.ingame #guessIn{position:fixed;top:64px;left:12px;width:2px;height:20px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;opacity:.02;font-size:16px;z-index:-1}
- /* Keep the whole game inside the device's live viewport, including browser chrome and safe areas. */
+ /* Keep the real input visible and in the row below the canvas. */
+ body.ingame #guessFake{display:none!important}
+ body.ingame #guessIn{position:static;inset:auto;width:auto;height:44px;min-width:0;flex:1;padding:0 14px;margin:0;border:2px solid var(--ink);border-radius:14px;background:#fffaf0;color:var(--ink);box-shadow:none;opacity:1;font-size:17px;z-index:auto}
+ body.ingame #guessIn:focus{outline:0;box-shadow:0 0 0 3px #d9573a}
+ /* Match the game height to the live viewport when the keyboard opens. */
  body.ingame .app{height:100dvh;min-height:0;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:max(4px,env(safe-area-inset-bottom,0px))}
+ body.typing .app{height:var(--app-vh,100dvh)}
  body.ingame #game{min-height:0;overflow-y:auto;overscroll-behavior:contain}
  body.ingame #game .top{flex:none;min-height:44px;gap:clamp(4px,2vw,12px);padding-bottom:2px}
  body.ingame #game .teambar{flex:none}
@@ -1528,6 +1525,7 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
   if(bottomOverflow>0)g.scrollTop+=bottomOverflow;else if(topOverflow>0)g.scrollTop-=topOverflow};
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
+  R.style.setProperty('--app-vh',(v?Math.round(v.height):innerHeight)+'px');
   if(preH-innerHeight>100)k=0;else if(v&&v.height<innerHeight-100)k=Math.max(0,Math.round(innerHeight-(v.height+v.offsetTop)));
   R.style.setProperty('--kb',k+'px');requestAnimationFrame(ensureGuessRow)};
  window.pcKbLoop=()=>{let n=0;const f=()=>{kb();ensureGuessRow();if(++n<90&&document.body.classList.contains('typing'))requestAnimationFrame(f)};f()};
