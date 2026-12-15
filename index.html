@@ -367,17 +367,17 @@ html,body{overscroll-behavior:none}
  body.ingame #game{min-height:0;overflow-y:auto;overscroll-behavior:contain}
  body.ingame #game .top{flex:none;min-height:44px;gap:clamp(4px,2vw,12px);padding-bottom:2px}
  body.ingame #game .teambar{flex:none}
- body.ingame #game .board{width:calc(100% + 24px);margin-block:2px;max-width:calc(100% + 24px)}
+ body.ingame #game .board{width:calc(100% - 6px);margin-block:0;max-width:calc(100% + 24px)}
  body.ingame #game .side{flex:1 1 0;min-height:64px;max-height:min(22dvh,160px);margin-top:8px;overflow:hidden}
  body.ingame #game .dock{flex:none;padding-top:6px;padding-bottom:env(safe-area-inset-bottom,0px)}
  body.ingame #game .tools{gap:8px;padding:8px}
  body.ingame #game .sw{gap:clamp(3px,1.5vw,9px)}
  body.ingame #game .sw button{width:clamp(20px,6vw,28px);flex:none}
  body.typing #game .top,body.typing #game .side,body.typing #game .dock{flex-shrink:0}
- body.typing #game .board{width:min(calc(100% + 24px),var(--bw,9999px))}
+ body.typing #game .board{width:min(calc(100% - 6px),var(--bw,9999px))}
  body.typing #game .side,body.typing #game .dock{display:none}
  body.typing #game{padding-bottom:0}
- body.typing #game #guessForm{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:var(--keyboard-inset,0px);z-index:40;margin:0}
+ body.typing #game #guessForm{position:relative;z-index:1;margin-top:2px}
  body.ingame #guessForm{margin-top:6px}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
  body.typing #kbClose{display:inline-flex;align-items:center}
@@ -1523,7 +1523,6 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
   R.style.setProperty('--app-vh',(v?Math.round(v.height):innerHeight)+'px');
-  R.style.setProperty('--keyboard-inset',Math.max(0,Math.round(innerHeight-((v?v.offsetTop:0)+(v?v.height:innerHeight))))+'px');
   if(preH-innerHeight>100)k=0;else if(v&&v.height<innerHeight-100)k=Math.max(0,Math.round(innerHeight-(v.height+v.offsetTop)));
   R.style.setProperty('--kb',k+'px');requestAnimationFrame(ensureGuessRow)};
  window.pcKbLoop=()=>{let n=0;const f=()=>{kb();ensureGuessRow();if(++n<90&&document.body.classList.contains('typing'))requestAnimationFrame(f)};f()};
