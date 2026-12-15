@@ -374,10 +374,10 @@ html,body{overscroll-behavior:none}
  body.ingame #game .sw{gap:clamp(3px,1.5vw,9px)}
  body.ingame #game .sw button{width:clamp(20px,6vw,28px);flex:none}
  body.typing #game .top,body.typing #game .side,body.typing #game .dock{flex-shrink:0}
- body.typing #game .board{width:min(calc(100% + 24px),var(--bw,9999px),var(--kb-board-size,9999px))}
+ body.typing #game .board{width:min(calc(100% + 24px),var(--bw,9999px))}
  body.typing #game .side,body.typing #game .dock{display:none}
  body.typing #game{padding-bottom:0}
- body.typing #game #guessForm{position:relative;z-index:1;margin-top:6px}
+ body.typing #game #guessForm{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:var(--keyboard-inset,0px);z-index:40;margin:0}
  body.ingame #guessForm{margin-top:6px}
  body.ingame #guessForm .field,body.ingame #guessForm .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
  body.typing #kbClose{display:inline-flex;align-items:center}
@@ -1519,13 +1519,11 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
   if(!b||!g||!b.offsetWidth)return;
   const w=Math.min(innerWidth,g.clientWidth+24);R.style.setProperty('--bw',w+'px');measuredLayoutWidth=innerWidth};
  window.pcBw=()=>{if(document.body.classList.contains('typing')){if(Math.abs(innerWidth-measuredLayoutWidth)>1)cacheBoardWidth();return}cacheBoardWidth()};
- const ensureGuessRow=()=>{if(!document.body.classList.contains('typing'))return;const g=document.querySelector('#game'),b=document.querySelector('#board');if(!g||!b)return;
-  g.scrollTop=0;R.style.removeProperty('--kb-board-size');
-  const overflow=Math.ceil(g.scrollHeight-g.clientHeight);
-  if(overflow>1){const width=b.getBoundingClientRect().width;R.style.setProperty('--kb-board-size',Math.max(190,width-overflow-1)+'px')}};
+ const ensureGuessRow=()=>{if(!document.body.classList.contains('typing'))return;const g=document.querySelector('#game');if(g)g.scrollTop=0};
  let preH=0;window.pcPre=()=>{preH=innerHeight};
  const kb=()=>{if(!document.body.classList.contains('typing'))return;const v=window.visualViewport;let k=Math.round(Math.min(330,innerHeight*.41));
   R.style.setProperty('--app-vh',(v?Math.round(v.height):innerHeight)+'px');
+  R.style.setProperty('--keyboard-inset',Math.max(0,Math.round(innerHeight-((v?v.offsetTop:0)+(v?v.height:innerHeight))))+'px');
   if(preH-innerHeight>100)k=0;else if(v&&v.height<innerHeight-100)k=Math.max(0,Math.round(innerHeight-(v.height+v.offsetTop)));
   R.style.setProperty('--kb',k+'px');requestAnimationFrame(ensureGuessRow)};
  window.pcKbLoop=()=>{let n=0;const f=()=>{kb();ensureGuessRow();if(++n<90&&document.body.classList.contains('typing'))requestAnimationFrame(f)};f()};
@@ -1535,7 +1533,7 @@ $('#guessIn').addEventListener('blur',()=>{if(Date.now()-(window.pcFocusT||0)<45
  const kbp=()=>R.classList.remove('kbpre');
  $('#guessIn').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('#guessIn'))kbp()},50));
  $('#guessIn').addEventListener('focus',()=>{pcKbLoop();[120,350,700,1200].forEach(t=>setTimeout(()=>{if(document.body.classList.contains('typing'))kb()},t))});
- $('#guessIn').addEventListener('blur',()=>{R.style.setProperty('--kb','0px');R.style.setProperty('--pan','0px');R.style.removeProperty('--kb-board-size');setTimeout(()=>{if(!document.body.classList.contains('typing')){const g=document.querySelector('#game');if(g)g.scrollTop=0;window.pcBw()}},0)});})();
+ $('#guessIn').addEventListener('blur',()=>{R.style.setProperty('--kb','0px');R.style.setProperty('--pan','0px');R.style.removeProperty('--keyboard-inset');R.style.removeProperty('--app-vh');setTimeout(()=>{if(!document.body.classList.contains('typing')){const g=document.querySelector('#game');if(g)g.scrollTop=0;window.pcBw()}},0)});})();
 (function(){const f=$('#guessFake'),t=$('#gfT'),i=$('#guessIn');if(!f)return;const ph='';
  const sync=()=>{const v=i.value;f.classList.toggle('empty',!v);const s=v||ph;if(t.textContent!==s)t.textContent=s;f.scrollLeft=f.scrollWidth};
  sync();i.addEventListener('input',sync);setInterval(sync,120);
