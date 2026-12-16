@@ -105,8 +105,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 .turn b{display:block;font-family:var(--display);font-size:16px;color:var(--text);letter-spacing:0;font-weight:600}
 .hint{flex:1;text-align:center;min-width:0}
 .hint small{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.24em;font-weight:600}
-.top.longw{flex-wrap:wrap;row-gap:0;padding-bottom:10px}.top.longw .hint{order:9;flex:1 1 100%}.top.longw .hint .w{white-space:normal;line-height:1.15}.hw{white-space:nowrap;display:inline-block}.hw+.hw{margin-left:.7em}
-.hint .w{font-family:var(--body);font-weight:700;font-size:clamp(22px,6.4vw,28px);letter-spacing:.22em;white-space:nowrap;overflow:hidden}
+.top.longw{flex-wrap:wrap;row-gap:0;padding-bottom:16px}.top.longw .hint{order:9;flex:1 1 100%}.top.longw .hint .w{white-space:normal;line-height:1.25}.hw{white-space:nowrap;display:inline-block}.hw+.hw{margin-left:.7em}
+.hint .w{font-family:var(--body);font-weight:700;font-size:clamp(22px,6.4vw,28px);letter-spacing:.22em;white-space:nowrap;overflow:visible;padding-bottom:3px}
 .timer{position:relative;width:52px;height:52px;flex:none;filter:drop-shadow(0 0 12px #ff7a5944)}
 .timer svg{width:52px;height:52px;transform:rotate(-90deg)}
 .timer circle{fill:none;stroke-width:4;stroke-linecap:round}
@@ -353,6 +353,9 @@ body.ingame .app{max-width:min(100%,max(560px,calc(100dvh - 300px + 8px)))}
 /* typing bar sits right under the canvas; canvas shrinks while typing on phones so nothing scrolls */
 .guessrow{margin-top:10px}
 html,body{overscroll-behavior:none}
+body.ingame.drawing #game .board{width:min(calc(100% + 24px),max(200px,calc(min(100dvh,100svh) - 384px)))}
+body.ingame.drawing .side{min-height:112px}
+.side .chat{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px);mask-image:linear-gradient(to bottom,transparent 0,#000 16px)}
 #kbClose{display:none;padding:0 14px}#kbClose svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #guessFake{display:none}
 @keyframes gcb{50%{opacity:0}}
@@ -468,7 +471,7 @@ html,body{overscroll-behavior:none}
       <div class="set" id="botPick" hidden><label id="lblBots">How many bots do you want to play against?</label>
         <div class="seg" id="segBots" role="group" aria-labelledby="lblBots"><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="3" aria-pressed="false">3</button><button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="5" aria-pressed="false">5</button><button type="button" data-v="6" aria-pressed="false">6</button><button type="button" data-v="7" aria-pressed="false">7</button></div></div>
     </div>
-    <p class="credit"><span class="by">Pictoria by</span> <b class="sig">Saad Khan</b><small>&copy; 2026 &middot; All rights reserved &middot; v65</small></p>
+    <p class="credit"><span class="by">Pictoria by</span> <b class="sig">Saad Khan</b><small>&copy; 2026 &middot; All rights reserved &middot; v67</small></p>
   </section>
 
   <section class="screen" id="lobby">
@@ -1351,7 +1354,7 @@ function apply(st){
  if(fa&&me&&st.ph==='draw'){const tk=st.k+':'+st.so;if(tk!==myTurnKey){myTurnKey=tk;strokeUsed=false;color=FAC[Math.max(0,st.pl.findIndex(p=>p.i===myId))%FAC.length];tool='brush';size=2.2;$('#faDot').style.background=color;SFX.pop();SFX.vib(60)}}
  canDraw=me&&st.ph==='draw'&&!(fa&&strokeUsed);
  $('#turnNo').textContent=`${st.tn+1}/${st.tt}`;
- $('#guessForm').hidden=fa?!meIn():(me||!meIn());$('#tools').hidden=fa||!me;$('#faBar').hidden=!(fa&&me&&st.ph==='draw'&&!strokeUsed);
+ $('#guessForm').hidden=fa?!meIn():(me||!meIn());$('#tools').hidden=fa||!me;document.body.classList.toggle('drawing',!fa&&me);$('#faBar').hidden=!(fa&&me&&st.ph==='draw'&&!strokeUsed);
  $('#board').classList.toggle('locked',!canDraw);
  $('#stamp').textContent=fa?(st.ph==='draw'?(me?'Your turn: one line in your colour':`${dp?dp.n:''}'s turn Â· ${st.so+1}/${st.sn}`):st.ph==='vote'?'Discuss, then vote':st.ph==='steal'?'Final guess':''):me?'':(dp?(st.ph==='pick'?`${dp.n} is choosing a word`:`${dp.n} is drawing`):'');
  const g=$('#guessIn');g.disabled=fa?(st.ph==='steal'&&!myImp):(got||st.ph==='vote');
@@ -1447,7 +1450,7 @@ function modeUi(st){
 function tpUi(st){
  const play=st.ph==='tp',act=play&&!!tpTask&&!tpDone,dr=act&&tpTask.k==='d',cap=act&&tpTask.k==='t';
  canDraw=dr;$('#board').classList.toggle('locked',!dr);
- $('#guessForm').hidden=!cap;$('#tools').hidden=!dr;$('#faBar').hidden=true;$('#tpDone').hidden=!dr;
+ $('#guessForm').hidden=!cap;$('#tools').hidden=!dr;document.body.classList.toggle('drawing',!!dr);$('#faBar').hidden=true;$('#tpDone').hidden=!dr;
  const g=$('#guessIn');g.disabled=!cap;
  $('#stamp').textContent=!play?'':!tpTask?'Watching this step':tpDone?'Sent. Waiting for the others...':dr?'Draw it, then press Done':'Type what you think it shows';
  const rv=st.ph==='tpr';$('#ovTp').classList.toggle('on',rv);
